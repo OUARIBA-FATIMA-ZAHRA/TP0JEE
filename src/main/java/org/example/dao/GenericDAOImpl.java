@@ -1,7 +1,5 @@
 package org.example.dao;
 
-
-
 import org.example.util.HibernateUtil;
 import org.hibernate.Session;
 import org.hibernate.Transaction;

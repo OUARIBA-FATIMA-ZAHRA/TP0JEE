@@ -1,6 +1,5 @@
 package org.example.controller;
 
-
 import org.example.dao.ProductDAO;
 import org.example.model.Product;
 import javax.servlet.ServletException;
@@ -28,13 +27,22 @@ public class ProductCreateServlet extends HttpServlet {
         BigDecimal price = new BigDecimal(request.getParameter("price"));
         Integer stockQuantity = Integer.parseInt(request.getParameter("stockQuantity"));
         String sku = request.getParameter("sku");
+        String categoryName = request.getParameter("categoryName");
+
+        if (categoryName == null || categoryName.isEmpty()) {
+            categoryName = "General";
+        }
 
         if (productDAO.findBySku(sku).isPresent()) {
             response.sendRedirect("product-form?error=sku_exists");
             return;
         }
 
+        // Utiliser le constructeur avec 5 paramètres (sans categoryName)
         Product newProduct = new Product(name, description, price, stockQuantity, sku);
+        newProduct.setCategoryName(categoryName);
+        newProduct.setMinimumStock(5);
+
         productDAO.save(newProduct);
 
         response.sendRedirect("products");

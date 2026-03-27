@@ -1,6 +1,5 @@
 package org.example.controller;
 
-
 import org.example.dao.ProductDAO;
 import org.example.model.Product;
 import javax.servlet.ServletException;
@@ -30,6 +29,7 @@ public class ProductUpdateServlet extends HttpServlet {
         BigDecimal price = new BigDecimal(request.getParameter("price"));
         Integer stockQuantity = Integer.parseInt(request.getParameter("stockQuantity"));
         String sku = request.getParameter("sku");
+        String categoryName = request.getParameter("categoryName");
 
         Optional<Product> optionalProduct = productDAO.findById(id);
         if (optionalProduct.isPresent()) {
@@ -39,6 +39,9 @@ public class ProductUpdateServlet extends HttpServlet {
             product.setPrice(price);
             product.setStockQuantity(stockQuantity);
             product.setSku(sku);
+            if (categoryName != null && !categoryName.isEmpty()) {
+                product.setCategoryName(categoryName);
+            }
 
             productDAO.update(product);
         }

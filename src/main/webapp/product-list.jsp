@@ -1,53 +1,90 @@
 <%@ include file="header.jsp" %>
 
-<h2>Liste des Produits</h2>
-<hr>
-
-<div class="row mb-3">
-    <div class="col-md-6">
-        <a href="${pageContext.request.contextPath}/product-form" class="btn btn-success">Ajouter un Produit</a>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Product Inventory</h2>
+    <div>
+        <a href="${pageContext.request.contextPath}/product-form" class="btn btn-success">
+             Add Product
+        </a>
     </div>
-    <div class="col-md-6">
-        <form action="${pageContext.request.contextPath}/products" method="get" class="form-inline float-right">
-            <input type="text" class="form-control mr-2" name="keyword" placeholder="Rechercher..." value="${keyword}">
-            <button type="submit" class="btn btn-primary">Rechercher</button>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form action="${pageContext.request.contextPath}/products" method="get" class="row g-3">
+            <div class="col-md-10">
+                <input type="text" class="form-control" name="keyword"
+                       placeholder="Search by name, description or category..."
+                       value="${keyword}">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"> Search</button>
+            </div>
         </form>
     </div>
 </div>
 
-<table class="table table-bordered table-striped">
-    <thead class="thead-dark">
-        <tr>
-            <th>ID</th>
-            <th>Nom</th>
-            <th>Description</th>
-            <th>Prix</th>
-            <th>Stock</th>
-            <th>SKU</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        <c:forEach var="product" items="${products}">
-            <tr>
-                <td>${product.id}</td>
-                <td>${product.name}</td>
-                <td>${product.description}</td>
-                <td>${product.price} €</td>
-                <td>${product.stockQuantity}</td>
-                <td>${product.sku}</td>
-                <td>
-                    <a href="${pageContext.request.contextPath}/product-form?action=edit&id=${product.id}" class="btn btn-primary btn-sm">Modifier</a>
-                    <a href="${pageContext.request.contextPath}/delete-product?id=${product.id}" class="btn btn-danger btn-sm" onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit?')">Supprimer</a>
-                </td>
-            </tr>
-        </c:forEach>
-        <c:if test="${empty products}">
-            <tr>
-                <td colspan="7" class="text-center">Aucun produit trouv&eacute;</td>
-            </tr>
-        </c:if>
-    </tbody>
-</table>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Item Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <c:forEach var="item" items="${products}">
+                        <tr class="${item.isLowStock() ? 'table-warning' : ''}">
+                            <td>${item.itemId}</td>
+                            <td>
+                                <strong>${item.itemName}</strong><br>
+                                <small class="text-muted">${item.itemCode}</small>
+                            </td>
+                            <td><span class="badge bg-info">${item.categoryName}</span></td>
+                            <td>$${item.sellingPrice}</td>
+                            <td>
+                                ${item.stockLevel}
+                                <c:if test="${item.isLowStock()}">
+                                    <span class="badge bg-warning text-dark">Low Stock!</span>
+                                </c:if>
+                            </td>
+                            <td>
+                                <c:choose>
+                                    <c:when test="${item.stockLevel > 0}">
+                                        <span class="badge bg-success">In Stock</span>
+                                    </c:when>
+                                    <c:otherwise>
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                    </c:otherwise>
+                                </c:choose>
+                            </td>
+                            <td>
+                                <a href="${pageContext.request.contextPath}/product-form?action=edit&id=${item.itemId}"
+                                   class="btn btn-sm btn-warning"></a>
+                                <a href="${pageContext.request.contextPath}/delete-product?id=${item.itemId}"
+                                   class="btn btn-sm btn-danger"
+                                   onclick="return confirmDelete('Delete ${item.itemName}?')"></a>
+                            </td>
+                        </tr>
+                    </c:forEach>
+                    <c:if test="${empty products}">
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No products found
+                            </td>
+                        </tr>
+                    </c:if>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
 <%@ include file="footer.jsp" %>

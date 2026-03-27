@@ -1,6 +1,5 @@
 package org.example.controller;
 
-
 import org.example.dao.ProductDAO;
 import org.example.model.Product;
 import javax.servlet.RequestDispatcher;
